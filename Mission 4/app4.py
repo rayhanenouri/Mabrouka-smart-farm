@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 import os
 
 # CONFIG
-API_KEY = "edb46e2a9c6cebe71bb21568df0fdc74"
+API_KEY = os.environ["OPENWEATHER_API_KEY"]  # export OPENWEATHER_API_KEY=... (never commit keys)
 LAT, LON = 36.4, 10.15
 FORECAST_URL = f"https://api.openweathermap.org/data/2.5/forecast?lat={LAT}&lon={LON}&appid={API_KEY}&units=metric"
 
