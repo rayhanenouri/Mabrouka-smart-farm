@@ -3,9 +3,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 import joblib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "backend" / "data"
 
 # === 1. LOAD CLEAN DATA ===
-df = pd.read_csv("zaghouan_clean.csv")
+df = pd.read_csv(DATA / "weather_clean.csv")
 print(f"Loaded {len(df)} rows")
 
 # === 2. FEATURES & TARGET ===
@@ -28,5 +32,5 @@ print("\nWhen it predicts 'water':")
 print(classification_report(y_test, y_pred))
 
 # === 6. SAVE MODEL ===
-joblib.dump(model, "irrigation_model.pkl")
+joblib.dump(model, HERE / "irrigation_model.pkl")
 print("\nMODEL SAVED → irrigation_model.pkl")

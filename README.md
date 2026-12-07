@@ -1,85 +1,53 @@
-# 🌱 Mabrouka's Smart Farm - WiEmpower 2.0
+# Mabrouka's Smart Farm (WiEmpower 2.0 hackathon)
 
-## Smart Irrigation System for Small-Scale Farmers
+Smart irrigation prototype for small-scale farmers, built in two days at the WiEmpower 2.0
+hackathon (1-2 November 2025, SUP'COM, Technopole El Ghazela; organised by IEEE WIE Affinity
+Group Sup'Com).
 
-### Team Members
-- [FaraTech]
-- [Rayhane Nouri]
-- [Maram Hammami]
-- [Asma Hmaied]
-- [Rayen Romdhane]
-- [Ouday Bouazzi]
+**Team:** FaraTech, Rayhane Nouri, Maram Hammami, Asma Hmaied, Rayen Romdhane, Ouday Bouazzi
 
-### Problem Statement
-Helping small-scale farmers like Mabrouka manage water efficiently through IoT simulation and AI prediction.
+## Problem
 
-| Feature | Description |
-|-------|-----------|
-| 📊**Real-time Monitoring** | Soil moisture, hours until dry, pump status |
-| **Weather Integration** | OpenWeatherMap API (temp, humidity, wind, rain) |
-| 🔮**Smart Forecast** | "Tonight: WATER!" or "All good!" |
-| **Auto Pump Control** | Turns ON/OFF based on soil & weather |
-| **Pro Alerts** | Top-right animated banner: "The land needs water" |
-| **Crop Selection** | Click Tomato / Onion / Mint |
-| 🌐**Droplet Animations** | Rain effect when pump is ON |
-| **Responsive Design** | Works on mobile & desktop |
-| 🔮**Test Page** | `/test` – simulate sensor input |
+Farmers like Mabrouka water by habit. The prototype combines a simulated soil-moisture sensor,
+weather forecasts and a simple model to decide when the crops (tomatoes, onions, mint) need
+water, and switches a pump automatically.
 
-### Tech Stack
-- **Backend:** Python, Flask, SQLite
-- **Frontend:** HTML, CSS, JavaScript, Chart.js
-- **AI/ML:** Scikit-learn, Pandas
-- **Database:** SQLite
+## What is in this repository
 
-### Project Structure
-```
-mabrouka-smart-farm/
-├── backend/
-│   ├── sensor_simulator.py
-│   ├── pump_controller.py
-│   ├── app.py
-│   └── predictor.py
-│   ├── index.html
-├── docs/
-└── README.md
-```
-## How It Works
+| Folder | Mission | Content |
+|---|---|---|
+| `Mission 1/` | Soil moisture monitoring | `soildryness.py`: estimates how fast the soil dries from current weather (OpenWeatherMap API) |
+| `Mission 2/`, `backend/` | Smart pump control | Flask API (`/api/sensor_in`, `/api/pump_command`, `/api/status`) with the pump decision logic; `test_sequence.py` simulates sensor readings |
+| `Mission 4/` | Watering plan and model | `app4.py`: tonight's or tomorrow's watering plan from the forecast and crop water needs; `clean_data.py` and `train_model.py`: a logistic regression irrigation classifier |
 
-1. **Weather API** → gets current + forecast
-2. **ET₀ Model** → calculates water loss
-3. **Soil Simulation** → estimates moisture
-4. **Decision Engine** → "Need water?" → Pump ON
-5. **Frontend** → updates every 10s
-### Installation
+Mission 3 (the remote dashboard) was demonstrated at the event and is not in this repository.
+
+## Run
+
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR-USERNAME/mabrouka-smart-farm.git
-cd mabrouka-smart-farm
-
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+export OPENWEATHER_API_KEY=...          # free key from openweathermap.org
 
-# Run the sensor simulator
-python backend/sensor_simulator.py
-
-# Run the web server
-python backend/app.py
+python backend/app.py                    # pump control API on port 5000
+python "Mission 2/test_sequence.py"      # send simulated sensor readings to it
+python "Mission 4/app4.py"               # watering plan from the forecast
+python "Mission 4/clean_data.py" && python "Mission 4/train_model.py"
 ```
 
-### Missions Completed
-- ✅ Mission 1: Soil Moisture Monitoring
-- ✅ Mission 2: Smart Pump Control
-- ✅ Mission 3: Remote Dashboard
-- ✅ Mission 4: AI Predictions
+## The irrigation model, honestly
 
-### Demo
-[Link to demo video - Coming soon]
+- **Data:** one year of hourly weather (2024) exported from meteoblue. The export covers Basel,
+  Switzerland, and was used as sample data during the hackathon; `backend/data/nasa-zaghouan.csv`
+  (NASA POWER, Zaghouan) is included for a local version.
+- **Label:** `water_needed` is a rule, not an observation: temperature above 25 °C, humidity below
+  60 % and no rain. The model's inputs are those same three variables.
+- **Result:** 98.9% accuracy on a 20% hold-out (F1 0.91 on the "water" class), against 94.0% on the same hold-out for
+  always predicting "no water". The model learns to reproduce the rule; it is a placeholder for
+  real labels from soil-moisture measurements.
 
-### WiEmpower 2.0 Hackathon
-Event: November 1-2, 2025  
-Location: SUP'COM, Technopole El Ghazela  
-Organized by: IEEE WIE Affinity Group Sup'Com
+## Fixed after the event
+
+- The column mapping in `clean_data.py` read wind speed as humidity; corrected and model retrained.
+- The OpenWeatherMap key was hard-coded; it is now read from the environment.
+- `requirements.txt` was malformed and missing the ML dependencies.

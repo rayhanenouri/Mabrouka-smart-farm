@@ -1,10 +1,12 @@
+import os
+
 import requests
 from math import exp
 from datetime import datetime
 import time
 
 # === CONFIG ===
-API_KEY = "edb46e2a9c6cebe71bb21568df0fdc74"  # your valid OpenWeather key
+API_KEY = os.environ["OPENWEATHER_API_KEY"]  # export OPENWEATHER_API_KEY=... (never commit keys)
 LAT = 36.4
 LON = 10.15
 URL = f"https://api.openweathermap.org/data/2.5/weather?lat={LAT}&lon={LON}&appid={API_KEY}&units=metric"
