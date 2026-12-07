@@ -1,7 +1,12 @@
+from pathlib import Path
+
 import pandas as pd
 
+DATA = Path(__file__).resolve().parents[1] / "backend" / "data"
+
 # === 1. LOAD CSV ===
-file_path = "zaghouan_historical_raw.csv"
+# hourly weather export from meteoblue (location: Basel, CH; used as sample data)
+file_path = DATA / "meteoblue_basel_2024_hourly_raw.csv"
 df = pd.read_csv(file_path, skiprows=10, header=None)  # No header
 
 # === 2. DEBUG: Show raw data ===
@@ -11,9 +16,9 @@ print(f"Columns count: {len(df.columns)}")
 
 # === 3. ASSIGN COLUMNS MANUALLY (7 columns) ===
 df.columns = [
-    'timestamp_raw', 'temperature', 'precipitation', 'basel', 
-    'humidity', 'wind_direction', 'cloud_cover'
-]
+    'timestamp_raw', 'temperature', 'precipitation', 'humidity',
+    'wind_speed', 'wind_direction', 'cloud_cover'
+]  # order of the export: temperature, precipitation, relative humidity, wind speed, ...
 
 # === 4. CONVERT TIMESTAMP ===
 df['timestamp'] = pd.to_datetime(df['timestamp_raw'], format='%Y%m%dT%H%M', errors='coerce')
@@ -37,7 +42,7 @@ df['water_needed'] = (
 ).astype(int)
 
 # === 8. SAVE ===
-df.to_csv("zaghouan_clean.csv", index=False)
+df.to_csv(DATA / "weather_clean.csv", index=False)
 print("\nCLEANING SUCCESS!")
 print(f"Rows: {len(df)} | Water needed: {df['water_needed'].sum()} times")
 print(df.head())
